@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClueBoard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#library">ClueBoard</a>
+    <span id="mode" class="mode">Case Creator</span>
+    <a id="new-case" class="button primary" href="#create">New case</a>
+  </header>
+  <div class="shell">
+    <aside><nav id="nav" aria-label="Workspace"></nav></aside>
+    <div class="content">
+      <p id="notice" class="notice" role="status" hidden></p>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
