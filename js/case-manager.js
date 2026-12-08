@@ -1,3 +1,4 @@
+import { duplicateCase } from "./entities.js";
 import { action, area, blank, el, field, input, navLink, onSubmit, select, trimmed } from "./utilities.js";
 
 export const categories = ["Art", "Travel", "Technology", "People", "Other"];
@@ -12,10 +13,8 @@ function libraryRow(ctx, record, refresh) {
     el("div", { class: "row" },
       navLink("Edit case", "editor", [record.id], "button"),
       action(ctx, "Duplicate", async () => {
-        const now = Date.now();
-        const copy = { ...structuredClone(record), id: crypto.randomUUID(), title: record.title.slice(0, 93) + " (copy)",
-          archived: false, createdAt: now, updatedAt: now };
-        await ctx.save(copy);
+        const copy = await duplicateCase(ctx, record);
+        await ctx.save(copy.record, { images: copy.images });
         refresh();
         ctx.notify("Case duplicated.");
       }),
@@ -92,6 +91,6 @@ export function briefingForm(ctx, record) {
   return form;
 }
 
-export function editorView(ctx, record) {
-  return el("section", {}, el("h1", {}, record ? "Case Editor" : "New case"), briefingForm(ctx, record));
+export function newCaseView(ctx) {
+  return el("section", {}, el("h1", {}, "New case"), briefingForm(ctx));
 }

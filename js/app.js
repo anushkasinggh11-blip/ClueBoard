@@ -1,5 +1,7 @@
-import { getCases, putCase, deleteCase } from "./storage.js";
-import { libraryView, editorView } from "./case-manager.js";
+import { caseShape } from "./entities.js";
+import { editorView } from "./editor.js";
+import { getCases, putCase, deleteCase, readImage } from "./storage.js";
+import { libraryView, newCaseView } from "./case-manager.js";
 import { go, route } from "./router.js";
 import { blank, el, navLink } from "./utilities.js";
 
@@ -8,6 +10,7 @@ const navigation = document.querySelector("#nav");
 const notice = document.querySelector("#notice");
 let cases = [];
 let selectedID = "";
+const objectURLs = [];
 
 function notify(text = "") {
   notice.textContent = text;
@@ -30,8 +33,9 @@ async function run(button, task) {
 
 const ctx = {
   get cases() { return cases; },
-  async save(record) {
-    await putCase(record);
+  async save(record, changes) {
+    record = caseShape(record);
+    await putCase(record, changes);
     const index = cases.findIndex(item => item.id === record.id);
     if (index === -1) cases.push(record);
     else cases[index] = record;
@@ -40,10 +44,17 @@ const ctx = {
     await deleteCase(id);
     cases = cases.filter(item => item.id !== id);
   },
+  async image(id) { return readImage(id); },
+  imageURL(blob) {
+    const url = URL.createObjectURL(blob);
+    objectURLs.push(url);
+    return url;
+  },
   go, draw, notify, run,
 };
 
 function draw() {
+  objectURLs.splice(0).forEach(url => URL.revokeObjectURL(url));
   const state = route();
   const record = cases.find(item => item.id === state.id);
   if (record) selectedID = record.id;
@@ -57,14 +68,14 @@ function draw() {
     return item;
   }));
 
-  const content = state.page === "create" ? editorView(ctx) :
-    state.page === "editor" && record ? editorView(ctx, record) :
+  const content = state.page === "create" ? newCaseView(ctx) :
+    state.page === "editor" && record ? editorView(ctx, record, state) :
     state.page === "editor" ? blank("Case unavailable. Choose an entry in the Case Library.") : libraryView(ctx);
   main.replaceChildren(content);
 }
 
 run(null, async () => {
-  cases = await getCases();
+  cases = (await getCases()).map(caseShape);
   window.addEventListener("hashchange", draw);
   draw();
 });
